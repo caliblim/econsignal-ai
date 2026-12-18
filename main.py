@@ -24,8 +24,9 @@ print(f"Minimum Unemployment: {minimum:.2f}%")
 latest = df["UNRATE"].iloc[-1]
 previous = df["UNRATE"].iloc[-2]
 change = latest - previous
-print(f"Monthly Change in Unemployment Rate: {change:.2f}%")
+print(f"Monthly Change: {change:.2f} percentage points")
 
 df["observation_date"] = pd.to_datetime(df["observation_date"])
 latest_date = df["observation_date"].iloc[-1]
-print(f"Latest Observation Date: {latest_date}")
+# Used strftime to format the date in a more readable way
+print(f"Latest Observation Date: {latest_date.strftime('%B %Y')}")
