@@ -1,17 +1,31 @@
 import pandas as pd
 
-data = {
-    "month": ["January", "February", "March"],
-    "unemployment_rate": [4.0, 4.2, 4.1]
-}
+# Real Fred Data
+url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE"
 
-df = pd.DataFrame(data)
+df = pd.read_csv(url)
+# Examining DataFrame
+print(df.head())
+print(df.tail())
+print(df.columns)
+print(df.dtypes)
 
-print("EconSignal AI")
-print(df)
+# Average Unemployment Rate
+average = df["UNRATE"].mean()
+print(f"Average Unemployment: {average:.2f}%")
 
-average = df["unemployment_rate"].mean()
-print(f"The average unemployment rate: {average:.2f}%")
+# Maximum and Minimum Unemployment Rate
+maximum = df["UNRATE"].max()
+print(f"Maximum Unemployment: {maximum:.2f}%")
+minimum = df["UNRATE"].min()
+print(f"Minimum Unemployment: {minimum:.2f}%")
 
-max_rate = df["unemployment_rate"].max()
-print(f"The maximum unemployment rate: {max_rate:.2f}%")
+# Change in Unemployment Rate
+latest = df["UNRATE"].iloc[-1]
+previous = df["UNRATE"].iloc[-2]
+change = latest - previous
+print(f"Monthly Change in Unemployment Rate: {change:.2f}%")
+
+df["observation_date"] = pd.to_datetime(df["observation_date"])
+latest_date = df["observation_date"].iloc[-1]
+print(f"Latest Observation Date: {latest_date}")
