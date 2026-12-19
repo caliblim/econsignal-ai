@@ -1,25 +1,10 @@
 import pandas as pd
 
 # Real Fred Data, cleaned and prepared
-def load_economic_data(series_id):
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    df = pd.read_csv(url, parse_dates=["observation_date"])
-    # Sort by observation date so last row is the latest observation
-    df = df.sort_values(by="observation_date").reset_index(drop=True)
-    df = df.dropna(subset=[series_id])
-    df = df.reset_index(drop=True)
-    return df
+from data_loader import load_economic_data
 
 # Average Unemployment Rate
-def calculate_average_unemployment(df):
-    return df["UNRATE"].mean()
-
-def calculate_monthly_change(df):
-    latest = df["UNRATE"].iloc[-1]
-    previous = df["UNRATE"].iloc[-2]
-    return latest - previous
-
-
+from economic_stats import calculate_average_unemployment, calculate_monthly_change
 
 # Statistical Calculations
 ### Economic Indicators
