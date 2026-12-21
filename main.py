@@ -1,10 +1,16 @@
 import pandas as pd
-
 # Real Fred Data, cleaned and prepared
 from data_loader import load_economic_data
-
 # Average Unemployment Rate
 from economic_stats import calculate_average_unemployment, calculate_monthly_change
+# Logging for error handling and debugging
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s"
+)
+
 
 # Statistical Calculations
 ### Economic Indicators
