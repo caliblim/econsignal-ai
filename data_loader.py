@@ -26,13 +26,9 @@ def download_json(url, params, max_attempts=3):
                 params=params,
                 timeout=15
             )
-
             response.raise_for_status()
-
             data = response.json()
-
-            logger.info("Successfully downloaded FRED data.")
-
+            logger.info("Successfully downloaded FRED series: %s", params["series_id"])
             return data
 
         except requests.exceptions.HTTPError as error:
