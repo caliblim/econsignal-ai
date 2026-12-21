@@ -4,61 +4,68 @@
 from unittest.mock import Mock, patch
 from requests.exceptions import ConnectionError
 # Import the function to be tested
-from data_loader import download_csv
+from data_loader import download_json
+
+
+# Fake API parameters (not your real API key)
+params = {
+    "series_id": "UNRATE",
+    "api_key": "fake-test-key",
+    "file_type": "json"
+}
+
 
 ### Successful Download Test
 # Simulated response object
 fake_response = Mock()
-# CSV content returned by fake_response
-fake_response.text = "observation_date,UNRATE\n2026-01-01,4.3\n"
-# call simulated successful download
 fake_response.raise_for_status.return_value = None
+fake_response.json.return_value = {
+    "observations": [
+        {"date": "2026-01-01", "value": "4.3"}
+    ]
+}
 
-### Failed Download followed by successful retry
+# TEST 1: First attempt fails, second succeeds
 with patch(
     "data_loader.requests.get",
     side_effect=[
-        ConnectionError("Temporary connection failure"),
+        ConnectionError("Temporary failure"),
         fake_response
     ]
 ) as mock_get:
 
-    with patch("data_loader.time.sleep"):
-
-        result = download_csv(
-            "https://example.com/test.csv",
+    with patch("data_loader.time.sleep") as mock_sleep:
+        result = download_json(
+            "https://example.com/api",
+            params,
             max_attempts=3
         )
 
-    print(result)
-    print(f"Number of attempts: {mock_get.call_count}")
+    assert mock_get.call_count == 2
+    mock_sleep.assert_called_once_with(1)
+    assert result == fake_response.json.return_value
 
-assert mock_get.call_count == 2
-assert result == fake_response.text
-print("Retry test passed.")
+print("Test 1 passed: Retry succeeded.")
 
 
-### Failed Download Test (3 Failed attempts)
-# Raise runtime error after 3 failed attempts
+# TEST 2: All three attempts fail
 with patch(
     "data_loader.requests.get",
-    side_effect=[
-        ConnectionError("Temporary connection failure"),
-        ConnectionError("Temporary connection failure"),
-        ConnectionError("Temporary connection failure")
-    ]
+    side_effect=ConnectionError("Temporary failure")
 ) as mock_get:
+
     with patch("data_loader.time.sleep"):
         try:
-            download_csv(
-                "https://example.com/test.csv",
+            download_json(
+                "https://example.com/api",
+                params,
                 max_attempts=3
             )
-        except RuntimeError as e:
-            print(f"Caught expected RuntimeError: {e}")
+        except RuntimeError:
+            pass
         else:
-            raise AssertionError(
-                "Expected RuntimeError, but no exception occurred."
-            )
+            raise AssertionError("Expected RuntimeError.")
+
     assert mock_get.call_count == 3
-    print("Test passed: All three attempts failed correctly.")
+
+print("Test 2 passed: Three failed attempts handled.")

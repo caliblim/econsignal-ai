@@ -25,8 +25,8 @@ def main():
 
     # Calculate unemployment statistics
     average = unemployment.average()
-    maximum = unemployment_df["UNRATE"].max()
-    minimum = unemployment_df["UNRATE"].min()
+    maximum = unemployment.maximum()
+    minimum = unemployment.minimum()
     change = calculate_monthly_change(unemployment_df)
 
     # Retrieve latest observations
@@ -38,7 +38,7 @@ def main():
 
     # Display results
     print("EconSignal AI")
-    
+
     print("\n--- Unemployment Statistics ---")
     print(f"Average Unemployment: {average:.2f}%")
     print(f"Maximum Unemployment: {maximum:.2f}%")
