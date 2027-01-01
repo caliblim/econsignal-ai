@@ -74,7 +74,7 @@ def download_json(url, params, max_attempts=3):
     )
 
 
-def load_economic_data(series_id):
+def load_economic_data(series_id, observation_start=None):
     ### Initial Error  Reliability Checks for FRED API Data Loading
     # Get API Key from Environment Variable
     api_key = os.getenv("FRED_API_KEY")
@@ -94,6 +94,9 @@ def load_economic_data(series_id):
         "api_key": api_key,
         "file_type": "json"
     }
+
+    if observation_start is not None:
+        params["observation_start"] = observation_start
 
     # Download data from other function download_json
     data = download_json(url, params)

@@ -11,3 +11,6 @@ __pycache__/
 
 # VS Code local settings
 .vscode/
+
+# SQLite database files (To avoid repository from being to big)
+data/*.db
